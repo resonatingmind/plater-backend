@@ -1,7 +1,19 @@
 import app from './app';
+import { env } from './config/env';
+import { prisma, supabase } from './config/db';
+import s3 from './config/s3';
 
-const PORT = process.env.PORT || 3000;
+// Load environment variables (done via import from ./config/env)
+
+// Start server on PORT
+const PORT = env.port || 8000;
 
 app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+  // Log success message
+  console.log(`🚀 Server is running successfully on port ${PORT}`);
+  
+  // Optionally verify connections to show they are initialized
+  if (prisma) console.log('✅ Prisma client initialized');
+  if (supabase) console.log('✅ Supabase client initialized');
+  if (s3) console.log('✅ AWS S3 client initialized');
 });
