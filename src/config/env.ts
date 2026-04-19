@@ -12,5 +12,8 @@ export const env = {
   awsAccessKey: process.env.AWS_ACCESS_KEY as string,
   awsSecretKey: process.env.AWS_SECRET_KEY as string,
   awsRegion: process.env.AWS_REGION as string,
+  resendApiKey: process.env.RESEND_API_KEY as string,
+  senderEmail: process.env.SENDER_EMAIL || 'onboarding@resend.dev',
+  frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
   jwtSecret: process.env.JWT_SECRET as string,
 };

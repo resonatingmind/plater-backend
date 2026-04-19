@@ -1,5 +1,6 @@
 import express, { Application } from 'express';
 import cors from 'cors';
+import authRouter from './modules/auth/auth.routes';
 
 // Initialize express
 const app: Application = express();
@@ -8,13 +9,41 @@ const app: Application = express();
 app.use(cors());
 app.use(express.json());
 
+// Request logger
+app.use((req, res, next) => {
+  console.log(`${req.method} ${req.url}`);
+  next();
+});
+
 // Basic health check route
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'Server is running now' });
 });
 
+// Mount Routes
+app.use('/api/auth', authRouter);
+
 app.get('/', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'Welcome to Plater' });
+});
+
+// 404 handler for API routes
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'Route not found', message: `Cannot ${req.method} ${req.url}` });
+});
+
+// Global error handler
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  console.error('Unhandled Error:', err);
+  
+  const status = err.status || err.statusCode || 500;
+  const message = err.message || 'Internal server error';
+  
+  res.status(status).json({
+    error: message,
+    message: message,
+    stack: process.env.NODE_ENV === 'development' ? err.stack : undefined
+  });
 });
 
 export default app;
