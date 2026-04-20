@@ -11,8 +11,11 @@ export const authController = {
   async signup(req: Request, res: Response) {
     try {
       const data = signupSchema.parse(req.body);
-      await authService.signup(data);
-      res.status(201).json({ message: 'Signup successful, please verify your email' });
+      const result = await authService.signup(data);
+      res.status(201).json({ 
+        message: 'Signup successful, please verify your email',
+        ...result
+      });
     } catch (error: any) {
       console.error('Signup Error:', error);
       let message = 'Internal server error';
@@ -39,8 +42,11 @@ export const authController = {
       if (!token) {
         return res.status(400).json({ error: 'Token is required', message: 'Token is required' });
       }
-      await authService.verifyEmail(token);
-      res.status(200).json({ message: 'Email verified successfully' });
+      const result = await authService.verifyEmail(token);
+      res.status(200).json({ 
+        message: 'Email verified successfully',
+        ...result
+      });
     } catch (error: any) {
       console.error('Verify Email Error:', error);
       let message = 'Internal server error';

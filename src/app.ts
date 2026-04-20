@@ -1,6 +1,7 @@
 import express, { Application } from 'express';
 import cors from 'cors';
 import authRouter from './modules/auth/auth.routes';
+import apiRouter from './routes/index';
 
 // Initialize express
 const app: Application = express();
@@ -22,6 +23,7 @@ app.get('/health', (req, res) => {
 
 // Mount Routes
 app.use('/api/auth', authRouter);
+app.use('/api', apiRouter);
 
 app.get('/', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'Welcome to Plater' });

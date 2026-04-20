@@ -45,6 +45,7 @@ model Restaurant {
 
   // 🔹 Basic Info
   name      String
+  publicId  String   @unique
   logoUrl   String?
 
   // 🔹 Owner Relation
@@ -84,7 +85,7 @@ model Restaurant {
   // 🔹 System Controls
   isActive Boolean @default(true)
   isLive   Boolean @default(false)
-  orderingMode OrderingMode @default(TABLE)
+  orderingMode OrderingMode @default(DIRECT)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

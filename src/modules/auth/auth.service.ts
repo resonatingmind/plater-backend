@@ -7,6 +7,7 @@ import {
   verifyToken
 } from '../../utils/jwt';
 import { sendVerificationEmail, sendPasswordResetEmail } from '../../utils/email';
+import { generatePublicId } from '../../utils/generateId';
 import { z } from 'zod';
 import { 
   signupSchema, 
@@ -32,7 +33,7 @@ export const authService = {
 
     const hashedPassword = await hashPassword(data.password);
 
-    const user = await prisma.$transaction(async (tx) => {
+    const { user, restaurant } = await prisma.$transaction(async (tx) => {
       const newUser = await tx.user.create({
         data: {
           email: data.email,
@@ -44,21 +45,38 @@ export const authService = {
         },
       });
 
-      await tx.restaurant.create({
+      let publicId = generatePublicId();
+      let isUnique = false;
+      let attempts = 0;
+
+      while (!isUnique && attempts < 5) {
+        const existing = await tx.restaurant.findUnique({
+          where: { publicId },
+        });
+        if (!existing) {
+          isUnique = true;
+        } else {
+          publicId = generatePublicId();
+          attempts++;
+        }
+      }
+
+      const newRestaurant = await tx.restaurant.create({
         data: {
           name: data.restaurantName,
+          publicId,
           ownerId: newUser.id,
           isLive: false,
         },
       });
 
-      return newUser;
+      return { user: newUser, restaurant: newRestaurant };
     });
 
     const token = generateVerificationToken(user.id);
     await sendVerificationEmail(user.email, token);
 
-    return user;
+    return { user, restaurant };
   },
 
   async verifyEmail(token: string) {
@@ -98,6 +116,7 @@ export const authService = {
       }, 
       restaurant: updatedUser.restaurant ? {
         id: updatedUser.restaurant.id,
+        publicId: updatedUser.restaurant.publicId,
         name: updatedUser.restaurant.name,
         isLive: updatedUser.restaurant.isLive
       } : null
@@ -153,6 +172,7 @@ export const authService = {
       }, 
       restaurant: user.restaurant ? {
         id: user.restaurant.id,
+        publicId: user.restaurant.publicId,
         name: user.restaurant.name,
         isLive: user.restaurant.isLive
       } : null
