@@ -7,7 +7,10 @@ import apiRouter from './routes/index';
 const app: Application = express();
 
 // Add middlewares
-app.use(cors());
+app.use(cors({
+  origin: [process.env.FRONTEND_URL || 'http://localhost:3000', 'http://127.0.0.1:3000'],
+  credentials: true,
+}));
 app.use(express.json());
 
 // Request logger

@@ -16,10 +16,18 @@ export class RestaurantService {
       gstPercentage: data.gstEnabled ? data.gstPercentage : null,
     };
 
-    return prisma.restaurant.update({
-      where: { ownerId },
-      data: updateData,
-    });
+    console.log(`[RestaurantService.update] Executing update for ownerId: ${ownerId}`);
+    try {
+      const result = await prisma.restaurant.update({
+        where: { ownerId },
+        data: updateData,
+      });
+      console.log(`[RestaurantService.update] Update successful`);
+      return result;
+    } catch (error) {
+      console.error(`[RestaurantService.update] Prisma Error:`, error);
+      throw error;
+    }
   }
 }
 
