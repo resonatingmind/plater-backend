@@ -1,5 +1,10 @@
 import { Router } from 'express';
+import { restaurantController } from './restaurant.controller';
+import { authMiddleware } from '../../middleware/auth.middleware';
 
-const restaurantRouter = Router();
+const router = Router();
 
-export default restaurantRouter;
+router.get('/me', authMiddleware, restaurantController.getMe);
+router.put('/', authMiddleware, restaurantController.update);
+
+export default router;
