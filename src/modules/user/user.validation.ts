@@ -1,4 +1,9 @@
 import { z } from 'zod';
 
-// Validation schemas placeholder
-export const schema = z.object({});
+export const updateUserSchema = z.object({
+  firstName: z.string().min(1, 'First name is required'),
+  lastName: z.string().min(1, 'Last name is required'),
+  phone: z.string().optional().nullable(),
+});
+
+export type UpdateUserInput = z.infer<typeof updateUserSchema>;

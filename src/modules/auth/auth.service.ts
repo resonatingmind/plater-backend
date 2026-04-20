@@ -98,9 +98,14 @@ export const authService = {
       throw new Error('User not found');
     }
 
+    const updateData: any = { isVerified: true };
+    if (payload.newEmail) {
+      updateData.email = payload.newEmail;
+    }
+
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
-      data: { isVerified: true },
+      data: updateData,
       include: { restaurant: true }
     });
 

@@ -15,8 +15,8 @@ export const generateToken = (payload: TokenPayload, expiresIn: string | number 
   return jwt.sign(payload, JWT_SECRET, { expiresIn: expiresIn as jwt.SignOptions['expiresIn'] });
 };
 
-export const generateVerificationToken = (userId: string): string => {
-  return generateToken({ userId }, VERIFY_EXPIRES_IN);
+export const generateVerificationToken = (userId: string, extraData: object = {}): string => {
+  return generateToken({ userId, ...extraData }, VERIFY_EXPIRES_IN);
 };
 
 export const generateResetToken = (userId: string): string => {

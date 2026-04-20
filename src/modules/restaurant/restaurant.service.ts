@@ -12,8 +12,10 @@ export class RestaurantService {
     // 🔹 Extra Logic: Cleanup conditional fields
     const updateData = {
       ...data,
-      upiId: data.acceptUPI ? data.upiId : null,
+      phone: data.phone?.trim() || null,
+      upiId: (data.acceptUPI && data.upiId) ? data.upiId : null,
       gstPercentage: data.gstEnabled ? data.gstPercentage : null,
+      gstNumber: data.gstNumber?.trim() || null,
     };
 
     console.log(`[RestaurantService.update] Executing update for ownerId: ${ownerId}`);
