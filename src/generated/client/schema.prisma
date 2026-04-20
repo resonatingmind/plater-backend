@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Day {
+  MON
+  TUE
+  WED
+  THU
+  FRI
+  SAT
+  SUN
+}
+
+model User {
+  id       String @id @default(uuid())
+  email    String @unique
+  password String
+
+  firstName String
+  lastName  String
+
+  phone      String? @unique
+  isVerified Boolean @default(false)
+
+  restaurant Restaurant?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum OrderingMode {
+  TABLE
+  DIRECT
+}
+
+model Restaurant {
+  id String @id @default(uuid())
+
+  // 🔹 Basic Info
+  name     String
+  publicId String  @unique
+  logoUrl  String?
+
+  // 🔹 Owner Relation
+  ownerId String @unique
+  owner   User   @relation(fields: [ownerId], references: [id])
+
+  // 🔹 Location
+  addressLine1 String?
+  addressLine2 String?
+  city         String?
+  state        String?
+  pincode      String?
+  mapLink      String?
+  phone        String?
+
+  // 🔹 Operational Hours
+  openingTime String? // "09:00"
+  closingTime String? // "23:00"
+  daysOpen    Day[]
+
+  // 🔹 Ordering Settings
+  autoAcceptOrders         Boolean @default(false)
+  allowSpecialInstructions Boolean @default(true)
+
+  // 🔹 Payment Settings
+  acceptCash Boolean @default(true)
+  acceptUPI  Boolean @default(false)
+  upiId      String?
+
+  // 🔹 Tax & Billing
+  gstNumber     String?
+  gstEnabled    Boolean @default(false)
+  gstPercentage Float?
+  serviceCharge Float?
+  currency      String  @default("INR")
+
+  // 🔹 System Controls
+  isActive     Boolean      @default(true)
+  isLive       Boolean      @default(false)
+  orderingMode OrderingMode @default(DIRECT)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
