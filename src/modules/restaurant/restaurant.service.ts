@@ -8,15 +8,25 @@ export class RestaurantService {
     });
   }
 
-  async update(ownerId: string, data: UpdateRestaurantInput) {
-    // 🔹 Extra Logic: Cleanup conditional fields
-    const updateData = {
-      ...data,
-      phone: data.phone?.trim() || null,
-      upiId: (data.acceptUPI && data.upiId) ? data.upiId : null,
-      gstPercentage: data.gstEnabled ? data.gstPercentage : null,
-      gstNumber: data.gstNumber?.trim() || null,
-    };
+  async update(ownerId: string, data: Partial<UpdateRestaurantInput>) {
+    // 🔹 Extra Logic: Cleanup conditional fields only if they are present in the input
+    const updateData: any = { ...data };
+
+    if (data.phone !== undefined) {
+      updateData.phone = data.phone?.trim() || null;
+    }
+    
+    if (data.acceptUPI !== undefined || data.upiId !== undefined) {
+      updateData.upiId = (data.acceptUPI && data.upiId) ? data.upiId : null;
+    }
+
+    if (data.gstEnabled !== undefined || data.gstPercentage !== undefined) {
+      updateData.gstPercentage = data.gstEnabled ? data.gstPercentage : null;
+    }
+
+    if (data.gstNumber !== undefined) {
+      updateData.gstNumber = data.gstNumber?.trim() || null;
+    }
 
     console.log(`[RestaurantService.update] Executing update for ownerId: ${ownerId}`);
     try {

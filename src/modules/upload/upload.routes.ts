@@ -7,5 +7,6 @@ const router = Router();
 const upload = multer({ storage: multer.memoryStorage() });
 
 router.post('/logo', authMiddleware, upload.single('logo'), uploadController.uploadLogo);
+router.delete('/logo', authMiddleware, uploadController.removeLogo);
 
 export default router;

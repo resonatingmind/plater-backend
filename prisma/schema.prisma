@@ -8,6 +8,28 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum Day {
+  MON
+  TUE
+  WED
+  THU
+  FRI
+  SAT
+  SUN
+}
+
+enum OrderingMode {
+  TABLE
+  DIRECT
+}
+
+enum OrderStatus {
+  NOT_ACCEPTED
+  ACCEPTED
+  PREPARING
+  SERVED
+}
+
 model User {
   id         String      @id @default(uuid())
   email      String      @unique
@@ -55,17 +77,29 @@ model Restaurant {
   owner                    User         @relation(fields: [ownerId], references: [id])
 }
 
-enum Day {
-  MON
-  TUE
-  WED
-  THU
-  FRI
-  SAT
-  SUN
+model Order {
+  id            String   @id @default(uuid())
+
+  restaurantId  String
+
+  tableId       String?   
+  table         Table?    @relation(fields: [tableId], references: [id])
+
+  status        OrderStatus
+  totalAmount   Float
+
+  isPaid        Boolean   @default(false)
+
+  createdAt     DateTime  @default(now())
 }
 
-enum OrderingMode {
-  TABLE
-  DIRECT
+model Table {
+  id            String   @id @default(uuid())
+  restaurantId  String
+
+  name          String
+  code          String   @unique
+  orders        Order[]
+
+  createdAt     DateTime @default(now())
 }
