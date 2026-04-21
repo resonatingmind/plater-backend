@@ -2,6 +2,7 @@ import app from './app';
 import { env } from './config/env';
 import { prisma, supabase } from './config/db';
 import s3 from './config/s3';
+import { startShopAutoCloseScheduler } from './utils/scheduler';
 
 // Load environment variables (done via import from ./config/env)
 
@@ -16,4 +17,7 @@ app.listen(PORT, () => {
   if (prisma) console.log('✅ Prisma client initialized');
   if (supabase) console.log('✅ Supabase client initialized');
   if (s3) console.log('✅ AWS S3 client initialized');
+
+  // Start background tasks
+  startShopAutoCloseScheduler();
 });

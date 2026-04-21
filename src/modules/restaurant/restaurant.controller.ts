@@ -42,6 +42,7 @@ export class RestaurantController {
     } catch (error: any) {
       console.error(`[RestaurantController.update] Error:`, error);
       if (error.name === 'ZodError') {
+        console.error('[RestaurantController.update] Validation errors:', JSON.stringify(error.errors, null, 2));
         return res.status(400).json({ message: 'Validation failed', errors: error.errors });
       }
       if (error.message === 'Restaurant not found') {

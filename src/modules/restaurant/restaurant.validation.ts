@@ -30,7 +30,8 @@ export const updateRestaurantSchema = z.object({
   gstPercentage: z.coerce.number().min(0).max(100).nullable().optional(),
   serviceCharge: z.coerce.number().min(0).nullable().optional(),
   currency: z.string(),
-}).refine((data) => {
+  isActive: z.boolean().optional(),
+}).partial().refine((data) => {
   if (data.acceptUPI && !data.upiId) {
     return false;
   }
