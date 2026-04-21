@@ -37,6 +37,29 @@ export class UploadService {
     }
   }
 
+  async uploadImage(file: Express.Multer.File, folder: string = 'images') {
+    const sanitizedName = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
+    const fileName = `${folder}/${Date.now()}-${sanitizedName}`;
+    
+    try {
+      const upload = new Upload({
+        client: s3,
+        params: {
+          Bucket: env.awsBucketName,
+          Key: fileName,
+          Body: file.buffer,
+          ContentType: file.mimetype,
+        },
+      });
+
+      await upload.done();
+      return `https://${env.awsBucketName}.s3.${env.awsRegion}.amazonaws.com/${fileName}`;
+    } catch (error: any) {
+      console.error(`[UploadService] S3 Upload Error:`, error);
+      throw new Error(`Failed to upload to S3: ${error.message}`);
+    }
+  }
+
   async deleteFile(url: string) {
     try {
       // Extract the key from the URL

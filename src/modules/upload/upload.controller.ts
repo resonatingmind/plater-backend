@@ -42,6 +42,24 @@ export class UploadController {
       return res.status(500).json({ message: error.message });
     }
   }
+
+  async uploadImage(req: AuthRequest, res: Response) {
+    try {
+      const file = req.file;
+      if (!file) {
+        return res.status(400).json({ message: 'No file uploaded' });
+      }
+
+      const folder = (req.query.folder as string) || 'images';
+      const url = await uploadService.uploadImage(file, folder);
+
+      return res.status(200).json({ url, message: 'Image uploaded successfully' });
+    } catch (error: any) {
+      console.error(`[UploadController.uploadImage] Error:`, error);
+      return res.status(500).json({ message: error.message });
+    }
+  }
+
   async removeLogo(req: AuthRequest, res: Response) {
     try {
       const userId = req.user?.userId;

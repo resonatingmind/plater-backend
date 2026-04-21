@@ -8,6 +8,10 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+//////////////////////////////////////////////////////
+// ENUMS
+//////////////////////////////////////////////////////
+
 enum Day {
   MON
   TUE
@@ -30,6 +34,15 @@ enum OrderStatus {
   SERVED
 }
 
+enum FoodType {
+  VEG
+  NON_VEG
+}
+
+//////////////////////////////////////////////////////
+// USER
+//////////////////////////////////////////////////////
+
 model User {
   id         String      @id @default(uuid())
   email      String      @unique
@@ -38,72 +51,205 @@ model User {
   lastName   String
   phone      String?     @unique
   isVerified Boolean     @default(false)
+
+  restaurant Restaurant?
+
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @updatedAt
-  restaurant Restaurant?
 }
+
+//////////////////////////////////////////////////////
+// RESTAURANT
+//////////////////////////////////////////////////////
 
 model Restaurant {
   id                       String       @id @default(uuid())
+
+  // Basic Info
   name                     String
   publicId                 String       @unique
   logoUrl                  String?
+
+  // Owner
   ownerId                  String       @unique
+  owner                    User         @relation(fields: [ownerId], references: [id])
+
+  // Location
   addressLine1             String?
   addressLine2             String?
   city                     String?
   state                    String?
   pincode                  String?
   mapLink                  String?
+
+  // Contact
   phone                    String?
+
+  // Timing
   openingTime              String?
   closingTime              String?
   daysOpen                 Day[]
+
+  // Ordering Settings
+  orderingMode             OrderingMode @default(DIRECT)
   autoAcceptOrders         Boolean      @default(false)
   allowSpecialInstructions Boolean      @default(true)
+
+  // Payments
   acceptCash               Boolean      @default(true)
   acceptUPI                Boolean      @default(false)
   upiId                    String?
-  gstNumber                String?
+
+  // GST
   gstEnabled               Boolean      @default(false)
+  gstNumber                String?
   gstPercentage            Float?
+
+  // Charges
   serviceCharge            Float?
+
+  // System
   currency                 String       @default("INR")
   isActive                 Boolean      @default(true)
   isLive                   Boolean      @default(false)
-  orderingMode             OrderingMode @default(DIRECT)
+
+  // Relations
+  categories               Category[]
+  menuItems                MenuItem[]
+  tables                   Table[]
+  orders                   Order[]
+
   createdAt                DateTime     @default(now())
   updatedAt                DateTime     @updatedAt
-  owner                    User         @relation(fields: [ownerId], references: [id])
 }
 
-model Order {
-  id            String   @id @default(uuid())
+//////////////////////////////////////////////////////
+// CATEGORY
+//////////////////////////////////////////////////////
+
+model Category {
+  id            String      @id @default(uuid())
 
   restaurantId  String
+  restaurant    Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
 
-  tableId       String?   
-  table         Table?    @relation(fields: [tableId], references: [id])
+  name          String
+  position      Int
 
-  status        OrderStatus
-  totalAmount   Float
+  items         MenuItem[]
 
-  isPaid        Boolean   @default(false)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
 
-  createdAt     DateTime  @default(now())
-
-  @@index([tableId])
+  @@index([restaurantId])
+  @@unique([restaurantId, name])
 }
+
+//////////////////////////////////////////////////////
+// MENU ITEM
+//////////////////////////////////////////////////////
+
+model MenuItem {
+  id            String      @id @default(uuid())
+
+  restaurantId  String
+  categoryId    String
+
+  restaurant    Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category      Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  name          String
+  description   String?
+  price         Float
+
+  foodType      FoodType
+
+  imageUrl      String?
+
+  isAvailable   Boolean     @default(true)
+
+  position      Int
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([restaurantId])
+  @@index([categoryId])
+}
+
+//////////////////////////////////////////////////////
+// TABLE
+//////////////////////////////////////////////////////
 
 model Table {
   id            String   @id @default(uuid())
+
   restaurantId  String
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
 
   name          String
   code          String   @unique
+
   orders        Order[]
 
   createdAt     DateTime @default(now())
 
   @@index([restaurantId])
+}
+
+//////////////////////////////////////////////////////
+// ORDER
+//////////////////////////////////////////////////////
+
+model Order {
+  id            String   @id @default(uuid())
+
+  restaurantId  String
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  tableId       String?
+  table         Table?    @relation(fields: [tableId], references: [id])
+
+  status        OrderStatus @default(NOT_ACCEPTED)
+
+  totalAmount   Float
+
+  isPaid        Boolean   @default(false)
+
+  // Optional
+  customerName  String?
+  customerPhone String?
+
+  specialInstructions String?
+
+  // Relations
+  items         OrderItem[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([restaurantId])
+  @@index([tableId])
+}
+
+model OrderItem {
+  id            String   @id @default(uuid())
+
+  orderId       String
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  // Snapshot of MenuItem
+  menuItemId    String?
+
+  name          String
+  price         Float
+
+  quantity      Int
+
+  // Optional (future)
+  notes         String?
+
+  createdAt     DateTime @default(now())
+
+  @@index([orderId])
 }
