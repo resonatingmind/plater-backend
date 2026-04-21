@@ -1,5 +1,8 @@
 import { Router } from 'express';
+import * as guestController from './guest.controller';
 
-const guestRouter = Router();
+const router = Router();
 
-export default guestRouter;
+router.get('/restaurant/:publicId', guestController.getRestaurantMenu);
+
+export default router;
