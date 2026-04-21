@@ -93,8 +93,8 @@ model Restaurant {
   phone                    String?
 
   // Timing
-  openingTime              String?
-  closingTime              String?
+  openingTimeMinutes       Int?
+  closingTimeMinutes       Int?
   daysOpen                 Day[]
 
   // Ordering Settings

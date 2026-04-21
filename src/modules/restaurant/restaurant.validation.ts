@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const updateRestaurantSchema = z.object({
   name: z.string().min(1, 'Restaurant name is required'),
   logoUrl: z.string().nullable().optional(),
-  gstNumber: z.string().nullable().optional(),
+  gstNumber: z.preprocess((val) => val === '' ? null : val, z.string().nullable().optional()),
 
   addressLine1: z.string().min(1, 'Address is required'),
   addressLine2: z.string().nullable().optional(),
@@ -16,7 +16,7 @@ export const updateRestaurantSchema = z.object({
 
   openingTime: z.string().min(1, 'Opening time is required'),
   closingTime: z.string().min(1, 'Closing time is required'),
-  daysOpen: z.array(z.nativeEnum(Day)).min(1, 'At least one day must be selected'),
+  daysOpen: z.array(z.string()).min(1, 'At least one day must be selected'),
 
   autoAcceptOrders: z.boolean(),
   allowSpecialInstructions: z.boolean(),

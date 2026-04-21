@@ -1,5 +1,6 @@
 import { Response } from 'express';
 import { AuthRequest } from '../../middleware/auth.middleware';
+import { z } from 'zod';
 import { restaurantService } from './restaurant.service';
 import { updateRestaurantSchema } from './restaurant.validation';
 
@@ -40,15 +41,17 @@ export class RestaurantController {
       console.log(`[RestaurantController.update] Success for userId: ${userId}`);
       return res.status(200).json(restaurant);
     } catch (error: any) {
-      console.error(`[RestaurantController.update] Error:`, error);
-      if (error.name === 'ZodError') {
-        console.error('[RestaurantController.update] Validation errors:', JSON.stringify(error.errors, null, 2));
-        return res.status(400).json({ message: 'Validation failed', errors: error.errors });
+      console.error('[RestaurantController.update] Error:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: 'Validation failed', 
+          errors: error.issues 
+        });
       }
-      if (error.message === 'Restaurant not found') {
-        return res.status(404).json({ message: error.message });
-      }
-      return res.status(500).json({ message: error.message });
+      return res.status(500).json({ 
+        message: 'Internal server error', 
+        error: error.message 
+      });
     }
   }
 }
