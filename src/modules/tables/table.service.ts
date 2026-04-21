@@ -22,16 +22,56 @@ export class TableService {
     });
   }
 
-  static async getTables(restaurantId: string) {
-    return await prisma.table.findMany({
+  static async getTables(restaurantId: string, page: number = 1, limit: number = 15) {
+    const skip = (page - 1) * limit;
+
+    const tables = await prisma.table.findMany({
       where: { restaurantId },
-      include: {
-        _count: {
-          select: { orders: true }
-        }
+      select: {
+        id: true,
+        name: true,
+        code: true
       },
       orderBy: { createdAt: 'asc' },
+      skip,
+      take: limit,
     });
+
+    const total = await prisma.table.count({ where: { restaurantId } });
+
+    return {
+      data: tables,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit)
+      }
+    };
+  }
+
+  static async getTableOrders(restaurantId: string, tableId: string) {
+    return await prisma.order.findMany({
+      where: { tableId, restaurantId },
+      select: {
+        id: true,
+        status: true,
+        totalAmount: true,
+        isPaid: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 20 // Recent 20 orders
+    });
+  }
+
+  static async getTableQRInfo(restaurantId: string, tableId: string) {
+    const table = await prisma.table.findFirst({
+      where: { id: tableId, restaurantId },
+      select: { code: true }
+    });
+    if (!table) throw new Error('Table not found');
+    return table;
   }
 
   static async deleteTable(restaurantId: string, tableId: string) {

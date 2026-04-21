@@ -1,5 +1,6 @@
 import express, { Application } from 'express';
 import cors from 'cors';
+import compression from 'compression';
 import authRouter from './modules/auth/auth.routes';
 import apiRouter from './routes/index';
 
@@ -7,6 +8,7 @@ import apiRouter from './routes/index';
 const app: Application = express();
 
 // Add middlewares
+app.use(compression());
 app.use(cors({
   origin: [process.env.FRONTEND_URL || 'http://localhost:3000', 'http://127.0.0.1:3000'],
   credentials: true,

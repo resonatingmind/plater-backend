@@ -91,6 +91,8 @@ model Order {
   isPaid        Boolean   @default(false)
 
   createdAt     DateTime  @default(now())
+
+  @@index([tableId])
 }
 
 model Table {
@@ -102,4 +104,6 @@ model Table {
   orders        Order[]
 
   createdAt     DateTime @default(now())
+
+  @@index([restaurantId])
 }
