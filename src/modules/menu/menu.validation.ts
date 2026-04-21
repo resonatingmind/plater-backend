@@ -26,6 +26,7 @@ export const createMenuItemSchema = z.object({
   description: z.string().optional(),
   imageUrl: z.string().optional(),
   isAvailable: z.boolean().optional(),
+  isBestseller: z.boolean().optional(),
 });
 
 export const updateMenuItemSchema = z.object({
@@ -36,6 +37,7 @@ export const updateMenuItemSchema = z.object({
   description: z.string().optional(),
   imageUrl: z.string().optional(),
   isAvailable: z.boolean().optional(),
+  isBestseller: z.boolean().optional(),
 });
 
 export const reorderMenuItemsSchema = z.object({

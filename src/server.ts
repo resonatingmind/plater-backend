@@ -3,6 +3,7 @@ import { env } from './config/env';
 import { prisma, supabase } from './config/db';
 import s3 from './config/s3';
 import { startShopAutoCloseScheduler } from './utils/scheduler';
+import { initBestsellerWorker } from './modules/menu/menu.worker';
 
 // Load environment variables (done via import from ./config/env)
 
@@ -20,4 +21,5 @@ app.listen(PORT, () => {
 
   // Start background tasks
   startShopAutoCloseScheduler();
+  initBestsellerWorker();
 });
