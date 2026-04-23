@@ -2,7 +2,9 @@ import { prisma } from '../config/db';
 import { getCurrentMinutes } from './time';
 
 export const startShopAutoCloseScheduler = () => {
+  // DISABLING AUTO-CLOSE FOR NOW AS PER USER REQUEST
   // Run every minute
+  /*
   setInterval(async () => {
     try {
       const currentMinutes = getCurrentMinutes();
@@ -27,4 +29,5 @@ export const startShopAutoCloseScheduler = () => {
       console.error('[Scheduler] Error in auto-close scheduler:', error);
     }
   }, 60000); // 1 minute
+  */
 };

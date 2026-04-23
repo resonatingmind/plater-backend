@@ -6,4 +6,6 @@ const router = Router();
 router.get('/restaurant/:publicId', guestController.getRestaurantMenu);
 router.post('/restaurant/:publicId/order', guestController.createOrder);
 
+router.get('/order/:orderId', guestController.getOrderDetails);
+
 export default router;

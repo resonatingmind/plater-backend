@@ -33,7 +33,6 @@ export const getRestaurantMenu = async (req: Request, res: Response) => {
         select: { id: true, name: true, code: true, restaurantId: true }
       });
 
-      // Ensure the table belongs to this restaurant
       if (table && table.restaurantId !== restaurant.id) {
         table = null;
       }
@@ -54,26 +53,129 @@ export const getRestaurantMenu = async (req: Request, res: Response) => {
 export const createOrder = async (req: Request, res: Response) => {
   try {
     const publicId = req.params.publicId as string;
+    const { restaurantId, tableId, items, paymentMethod, note } = req.body;
 
     const restaurant = await prisma.restaurant.findUnique({
       where: { publicId }
     });
 
-    if (!restaurant) {
+    if (!restaurant || (restaurant.id !== restaurantId && restaurant.publicId !== restaurantId)) {
       return res.status(404).json({ message: 'Restaurant not found' });
     }
 
-    // Critical block: ensure orders cannot be placed if the restaurant is not accepting orders
     if (!restaurant.isActive) {
       return res.status(403).json({ 
         message: 'This restaurant is currently closed and not accepting orders.' 
       });
     }
 
-    // Continue with actual order creation logic when fully implemented
-    return res.status(201).json({ message: 'Order placeholder created', data: null });
-  } catch (error) {
+    console.log(`[CreateOrder] Processing order for restaurant ${publicId}`);
+
+    // Fetch DB Items to recalculate
+    if (!items || items.length === 0) {
+      console.warn('[CreateOrder] Empty items list received');
+      return res.status(400).json({ message: 'Cart is empty' });
+    }
+
+    const itemIds = items.map((i: any) => i.itemId);
+    const dbItems = await prisma.menuItem.findMany({
+      where: {
+        id: { in: itemIds },
+        restaurantId: restaurant.id
+      }
+    });
+
+    console.log(`[CreateOrder] Found ${dbItems.length} valid items in DB`);
+
+    // Check if we found all items structurally
+    if (dbItems.length === 0) {
+      return res.status(400).json({ message: 'Invalid items in cart' });
+    }
+
+    let totalAmount = 0;
+    const orderItemsToCreate = [];
+
+    for (const item of items) {
+      const dbItem = dbItems.find(i => i.id === item.itemId);
+      if (!dbItem) continue;
+
+      const price = dbItem.price; 
+      
+      totalAmount += price * item.quantity;
+
+      orderItemsToCreate.push({
+        menuItemId: dbItem.id,
+        name: dbItem.name,
+        price: price,
+        quantity: item.quantity,
+        // notes: null // Temporarily commented out
+      });
+    }
+
+    // Safety check for tableId
+    let finalTableId = null;
+    if (tableId && tableId !== "anonymous") {
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      if (uuidRegex.test(tableId)) {
+        finalTableId = tableId;
+      }
+    }
+
+    console.log(`[CreateOrder] Creating order record. Total: ${totalAmount}, Table: ${finalTableId}`);
+
+    const order = await prisma.order.create({
+      data: {
+        restaurantId: restaurant.id,
+        tableId: finalTableId,
+        status: 'NOT_ACCEPTED',
+        totalAmount: totalAmount,
+        isPaid: false,
+        // specialInstructions: note || null, // Temporarily commented out to test schema
+        items: {
+          create: orderItemsToCreate
+        }
+      }
+    });
+
+    console.log(`[CreateOrder] Success! Order ID: ${order.id}`);
+
+    return res.status(201).json({ 
+      message: 'Order created', 
+      data: {
+        orderId: order.id,
+        status: order.status
+      } 
+    });
+  } catch (error: any) {
     console.error('Error creating order:', error);
+    return res.status(500).json({ 
+      message: error?.message || 'Internal server error',
+      error: error
+    });
+  }
+};
+
+export const getOrderDetails = async (req: Request, res: Response) => {
+  try {
+    const orderId = req.params.orderId as string;
+
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: {
+        items: true,
+        restaurant: {
+          select: { name: true, logoUrl: true }
+        }
+      }
+    });
+
+    if (!order) {
+      return res.status(404).json({ message: 'Order not found' });
+    }
+
+    return res.status(200).json({ data: order });
+  } catch (error) {
+    console.error('Error fetching order details:', error);
     return res.status(500).json({ message: 'Internal server error' });
   }
 };
