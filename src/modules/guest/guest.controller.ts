@@ -108,7 +108,7 @@ export const createOrder = async (req: Request, res: Response) => {
         name: dbItem.name,
         price: price,
         quantity: item.quantity,
-        // notes: null // Temporarily commented out
+        notes: null
       });
     }
 
@@ -121,8 +121,6 @@ export const createOrder = async (req: Request, res: Response) => {
       }
     }
 
-    console.log(`[CreateOrder] Creating order record. Total: ${totalAmount}, Table: ${finalTableId}`);
-
     const order = await prisma.order.create({
       data: {
         restaurantId: restaurant.id,
@@ -130,7 +128,7 @@ export const createOrder = async (req: Request, res: Response) => {
         status: 'NOT_ACCEPTED',
         totalAmount: totalAmount,
         isPaid: false,
-        // specialInstructions: note || null, // Temporarily commented out to test schema
+        specialInstructions: note || null,
         items: {
           create: orderItemsToCreate
         }
