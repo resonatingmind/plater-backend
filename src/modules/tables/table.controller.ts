@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { AuthRequest } from '../../middleware/auth.middleware';
 import { TableService } from './table.service';
 import { restaurantService } from '../restaurant/restaurant.service';
+import { env } from '../../config/env';
 
 export class TableController {
   async list(req: AuthRequest, res: Response) {
@@ -92,8 +93,7 @@ export class TableController {
       const { id } = req.params;
       const table = await TableService.getTableQRInfo(restaurant.id, id as string);
       
-      const appBaseUrl = process.env.FRONTEND_URL || 'https://plater.in';
-      const qrUrl = `${appBaseUrl}/r/${restaurant.publicId}?tableCode=${table.code}`;
+      const qrUrl = `${env.frontendUrl}/r/${restaurant.publicId}?tableCode=${table.code}`;
       
       return res.status(200).json({ url: qrUrl });
     } catch (error: any) {

@@ -16,5 +16,7 @@ export const env = {
   resendApiKey: process.env.RESEND_API_KEY as string,
   senderEmail: process.env.SENDER_EMAIL || 'onboarding@resend.dev',
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
+  // Support multiple CORS origins via comma-separated string
+  allowedOrigins: (process.env.ALLOWED_ORIGINS || '').split(',').filter(Boolean),
   jwtSecret: process.env.JWT_SECRET as string,
 };

@@ -1,6 +1,7 @@
 import express, { Application } from 'express';
 import cors from 'cors';
 import compression from 'compression';
+import { env } from './config/env';
 import authRouter from './modules/auth/auth.routes';
 import apiRouter from './routes/index';
 
@@ -9,12 +10,17 @@ const app: Application = express();
 
 // Add middlewares
 app.use(compression());
+
+// Centralized CORS configuration
+const corsOrigins = [
+  env.frontendUrl,
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  ...env.allowedOrigins
+];
+
 app.use(cors({
-  origin: [
-    process.env.FRONTEND_URL || 'http://localhost:3000',
-    'https://platerapp.vercel.app',
-    'http://127.0.0.1:3000'
-  ],
+  origin: Array.from(new Set(corsOrigins.filter(Boolean))), // Remove duplicates and empty values
   credentials: true,
 }));
 app.use(express.json());
