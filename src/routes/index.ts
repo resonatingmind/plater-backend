@@ -5,6 +5,7 @@ import userRoutes from '../modules/user/user.routes';
 import tableRoutes from '../modules/tables/table.routes';
 import menuRoutes from '../modules/menu/menu.routes';
 import guestRoutes from '../modules/guest/guest.routes';
+import ordersRouter from '../modules/orders/orders.routes';
 
 const router = Router();
 
@@ -14,5 +15,6 @@ router.use('/user', userRoutes);
 router.use('/tables', tableRoutes);
 router.use('/menu', menuRoutes);
 router.use('/guest', guestRoutes);
+router.use('/orders', ordersRouter);
 
 export default router;

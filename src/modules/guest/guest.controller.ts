@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { prisma } from '../../config/db';
 import { menuCache } from '../../utils/cache';
+import { notifyNewOrder } from '../orders/orders.service';
 
 export const getRestaurantMenu = async (req: Request, res: Response) => {
   try {
@@ -221,6 +222,13 @@ export const createOrder = async (req: Request, res: Response) => {
     });
 
     console.log(`[CreateOrder] Success! Order ID: ${order.id}, Order Number: ${orderNumber}`);
+
+    // Notify restaurant owner via socket
+    notifyNewOrder({
+        ...order,
+        items: orderItemsToCreate, // Include items for the dashboard card
+        table: finalTableId ? await prisma.table.findUnique({ where: { id: finalTableId } }) : null
+    });
 
     return res.status(201).json({ 
       message: 'Order created', 
