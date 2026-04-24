@@ -161,8 +161,9 @@ export const getOrderDetails = async (req: Request, res: Response) => {
       where: { id: orderId },
       include: {
         items: true,
+        table: true,
         restaurant: {
-          select: { name: true, logoUrl: true }
+          select: { id: true, name: true, logoUrl: true }
         }
       }
     });
