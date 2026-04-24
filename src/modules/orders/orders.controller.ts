@@ -46,6 +46,26 @@ export const updateStatus = async (req: AuthRequest, res: Response) => {
   }
 };
 
+export const getAnalytics = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user?.userId;
+    const { range } = req.query;
+
+    if (!userId) return res.status(401).json({ message: 'Unauthorized' });
+
+    const restaurant = await getOwnerRestaurant(userId);
+    if (!restaurant) return res.status(404).json({ message: 'Restaurant not found' });
+
+    const analytics = await ordersService.getAnalyticsData(
+        restaurant.id, 
+        (range as 'today' | '7days') || 'today'
+    );
+    res.json(analytics);
+  } catch (error) {
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
 export const updatePayment = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user?.userId;

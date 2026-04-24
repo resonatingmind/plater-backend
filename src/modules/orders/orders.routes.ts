@@ -7,6 +7,7 @@ const ordersRouter = Router();
 ordersRouter.use(authMiddleware);
 
 ordersRouter.get('/', ordersController.getOrders);
+ordersRouter.get('/analytics', ordersController.getAnalytics);
 ordersRouter.patch('/:id/status', ordersController.updateStatus);
 ordersRouter.patch('/:id/payment', ordersController.updatePayment);
 
