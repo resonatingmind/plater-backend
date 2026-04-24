@@ -125,6 +125,7 @@ model Restaurant {
   menuItems                MenuItem[]
   tables                   Table[]
   orders                   Order[]
+  dailyOrderCounters       DailyOrderCounter[]
 
   createdAt                DateTime     @default(now())
   updatedAt                DateTime     @updatedAt
@@ -230,6 +231,8 @@ model Order {
 
   specialInstructions String?
 
+  orderNumber   String?
+
   // Relations
   items         OrderItem[]
 
@@ -260,4 +263,14 @@ model OrderItem {
   createdAt     DateTime @default(now())
 
   @@index([orderId])
+}
+model DailyOrderCounter {
+  id           String     @id @default(uuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  date         String // Format: YYYY-MM-DD
+  count        Int        @default(0)
+
+  @@unique([restaurantId, date])
+  @@index([restaurantId])
 }

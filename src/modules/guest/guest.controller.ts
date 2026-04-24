@@ -121,6 +121,29 @@ export const createOrder = async (req: Request, res: Response) => {
       }
     }
 
+    // Generate order number
+    const today = new Date().toISOString().split('T')[0];
+    const counter = await prisma.dailyOrderCounter.upsert({
+      where: {
+        restaurantId_date: {
+          restaurantId: restaurant.id,
+          date: today
+        }
+      },
+      update: {
+        count: {
+          increment: 1
+        }
+      },
+      create: {
+        restaurantId: restaurant.id,
+        date: today,
+        count: 1
+      }
+    });
+
+    const orderNumber = counter.count.toString().padStart(3, '0');
+
     const order = await prisma.order.create({
       data: {
         restaurantId: restaurant.id,
@@ -129,18 +152,20 @@ export const createOrder = async (req: Request, res: Response) => {
         totalAmount: totalAmount,
         isPaid: false,
         specialInstructions: note || null,
+        orderNumber: orderNumber,
         items: {
           create: orderItemsToCreate
         }
       }
     });
 
-    console.log(`[CreateOrder] Success! Order ID: ${order.id}`);
+    console.log(`[CreateOrder] Success! Order ID: ${order.id}, Order Number: ${orderNumber}`);
 
     return res.status(201).json({ 
       message: 'Order created', 
       data: {
         orderId: order.id,
+        orderNumber: order.orderNumber,
         status: order.status
       } 
     });
@@ -160,11 +185,9 @@ export const getOrderDetails = async (req: Request, res: Response) => {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       include: {
+        restaurant: true,
         items: true,
-        table: true,
-        restaurant: {
-          select: { id: true, name: true, logoUrl: true }
-        }
+        table: true
       }
     });
 
