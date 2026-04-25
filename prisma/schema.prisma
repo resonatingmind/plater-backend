@@ -8,9 +8,154 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-//////////////////////////////////////////////////////
-// ENUMS
-//////////////////////////////////////////////////////
+model User {
+  id         String      @id @default(uuid())
+  email      String      @unique
+  password   String
+  firstName  String
+  lastName   String
+  phone      String?     @unique
+  isVerified Boolean     @default(false)
+  role       Role        @default(OWNER)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  restaurant Restaurant?
+}
+
+model Restaurant {
+  id                       String              @id @default(uuid())
+  name                     String
+  publicId                 String              @unique
+  logoUrl                  String?
+  ownerId                  String              @unique
+  addressLine1             String?
+  addressLine2             String?
+  city                     String?
+  state                    String?
+  pincode                  String?
+  mapLink                  String?
+  phone                    String?
+  openingTimeMinutes       Int?
+  closingTimeMinutes       Int?
+  daysOpen                 Day[]
+  orderingMode             OrderingMode        @default(DIRECT)
+  autoAcceptOrders         Boolean             @default(false)
+  allowSpecialInstructions Boolean             @default(true)
+  acceptCash               Boolean             @default(true)
+  acceptUPI                Boolean             @default(false)
+  upiId                    String?
+  gstEnabled               Boolean             @default(false)
+  gstNumber                String?
+  gstPercentage            Float?
+  serviceCharge            Float?
+  currency                 String              @default("INR")
+  isActive                 Boolean             @default(true)
+  isLive                   Boolean             @default(false)
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime            @updatedAt
+  categories               Category[]
+  dailyOrderCounters       DailyOrderCounter[]
+  menuItems                MenuItem[]
+  orders                   Order[]
+  owner                    User                @relation(fields: [ownerId], references: [id])
+  tables                   Table[]
+}
+
+model Category {
+  id           String     @id @default(uuid())
+  restaurantId String
+  name         String
+  position     Int
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  items        MenuItem[]
+
+  @@unique([restaurantId, name])
+  @@index([restaurantId])
+}
+
+model MenuItem {
+  id           String     @id @default(uuid())
+  restaurantId String
+  categoryId   String
+  name         String
+  description  String?
+  price        Float
+  foodType     FoodType
+  imageUrl     String?
+  isAvailable  Boolean    @default(true)
+  isBestseller Boolean    @default(false)
+  position     Int
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  category     Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId])
+  @@index([categoryId])
+}
+
+model Table {
+  id           String     @id @default(uuid())
+  restaurantId String
+  name         String
+  code         String     @unique
+  createdAt    DateTime   @default(now())
+  orders       Order[]
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId])
+}
+
+model Order {
+  id                  String      @id @default(uuid())
+  restaurantId        String
+  tableId             String?
+  status              OrderStatus @default(NOT_ACCEPTED)
+  totalAmount         Float
+  isPaid              Boolean     @default(false)
+  customerName        String?
+  customerPhone       String?
+  specialInstructions String?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  orderNumber         String?
+  paymentMethod       String      @default("CASH") // "CASH", "UPI"
+  razorpayOrderId     String?     @unique
+  razorpayPaymentId   String?     @unique
+  restaurant          Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  table               Table?      @relation(fields: [tableId], references: [id])
+  items               OrderItem[]
+
+  @@index([restaurantId])
+  @@index([tableId])
+}
+
+model OrderItem {
+  id         String   @id @default(uuid())
+  orderId    String
+  menuItemId String?
+  name       String
+  price      Float
+  quantity   Int
+  notes      String?
+  createdAt  DateTime @default(now())
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model DailyOrderCounter {
+  id           String     @id @default(uuid())
+  restaurantId String
+  date         String
+  count        Int        @default(0)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, date])
+  @@index([restaurantId])
+}
 
 enum Day {
   MON
@@ -42,236 +187,4 @@ enum FoodType {
 enum Role {
   OWNER
   CUSTOMER
-}
-
-//////////////////////////////////////////////////////
-// USER
-//////////////////////////////////////////////////////
-
-model User {
-  id         String      @id @default(uuid())
-  email      String      @unique
-  password   String
-  firstName  String
-  lastName   String
-  phone      String?     @unique
-  isVerified Boolean     @default(false)
-
-  role       Role     @default(OWNER)
-
-  restaurant Restaurant?
-
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
-}
-
-//////////////////////////////////////////////////////
-// RESTAURANT
-//////////////////////////////////////////////////////
-
-model Restaurant {
-  id                       String       @id @default(uuid())
-
-  // Basic Info
-  name                     String
-  publicId                 String       @unique
-  logoUrl                  String?
-
-  // Owner
-  ownerId                  String       @unique
-  owner                    User         @relation(fields: [ownerId], references: [id])
-
-  // Location
-  addressLine1             String?
-  addressLine2             String?
-  city                     String?
-  state                    String?
-  pincode                  String?
-  mapLink                  String?
-
-  // Contact
-  phone                    String?
-
-  // Timing
-  openingTimeMinutes       Int?
-  closingTimeMinutes       Int?
-  daysOpen                 Day[]
-
-  // Ordering Settings
-  orderingMode             OrderingMode @default(DIRECT)
-  autoAcceptOrders         Boolean      @default(false)
-  allowSpecialInstructions Boolean      @default(true)
-
-  // Payments
-  acceptCash               Boolean      @default(true)
-  acceptUPI                Boolean      @default(false)
-  upiId                    String?
-
-  // GST
-  gstEnabled               Boolean      @default(false)
-  gstNumber                String?
-  gstPercentage            Float?
-
-  // Charges
-  serviceCharge            Float?
-
-  // System
-  currency                 String       @default("INR")
-  isActive                 Boolean      @default(true)
-  isLive                   Boolean      @default(false)
-
-  // Relations
-  categories               Category[]
-  menuItems                MenuItem[]
-  tables                   Table[]
-  orders                   Order[]
-  dailyOrderCounters       DailyOrderCounter[]
-
-  createdAt                DateTime     @default(now())
-  updatedAt                DateTime     @updatedAt
-}
-
-//////////////////////////////////////////////////////
-// CATEGORY
-//////////////////////////////////////////////////////
-
-model Category {
-  id            String      @id @default(uuid())
-
-  restaurantId  String
-  restaurant    Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-
-  name          String
-  position      Int
-
-  items         MenuItem[]
-
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-
-  @@index([restaurantId])
-  @@unique([restaurantId, name])
-}
-
-//////////////////////////////////////////////////////
-// MENU ITEM
-//////////////////////////////////////////////////////
-
-model MenuItem {
-  id            String      @id @default(uuid())
-
-  restaurantId  String
-  categoryId    String
-
-  restaurant    Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  category      Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-
-  name          String
-  description   String?
-  price         Float
-
-  foodType      FoodType
-
-  imageUrl      String?
-
-  isAvailable   Boolean     @default(true)
-  isBestseller  Boolean     @default(false)
-
-  position      Int
-
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-
-  @@index([restaurantId, categoryId, isAvailable])
-  @@index([restaurantId])
-  @@index([categoryId])
-}
-
-//////////////////////////////////////////////////////
-// TABLE
-//////////////////////////////////////////////////////
-
-model Table {
-  id            String   @id @default(uuid())
-
-  restaurantId  String
-  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-
-  name          String
-  code          String   @unique
-
-  orders        Order[]
-
-  createdAt     DateTime @default(now())
-
-  @@index([restaurantId])
-}
-
-//////////////////////////////////////////////////////
-// ORDER
-//////////////////////////////////////////////////////
-
-model Order {
-  id            String   @id @default(uuid())
-
-  restaurantId  String
-  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-
-  tableId       String?
-  table         Table?    @relation(fields: [tableId], references: [id])
-
-  status        OrderStatus @default(NOT_ACCEPTED)
-
-  totalAmount   Float
-
-  isPaid        Boolean   @default(false)
-
-  // Optional
-  customerName  String?
-  customerPhone String?
-
-  specialInstructions String?
-
-  orderNumber   String?
-
-  // Relations
-  items         OrderItem[]
-
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-
-  @@index([restaurantId])
-  @@index([tableId])
-}
-
-model OrderItem {
-  id            String   @id @default(uuid())
-
-  orderId       String
-  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
-  // Snapshot of MenuItem
-  menuItemId    String?
-
-  name          String
-  price         Float
-
-  quantity      Int
-
-  // Optional (future)
-  notes         String?
-
-  createdAt     DateTime @default(now())
-
-  @@index([orderId])
-}
-model DailyOrderCounter {
-  id           String     @id @default(uuid())
-  restaurantId String
-  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  date         String // Format: YYYY-MM-DD
-  count        Int        @default(0)
-
-  @@unique([restaurantId, date])
-  @@index([restaurantId])
 }

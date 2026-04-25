@@ -2,14 +2,57 @@ import { prisma } from '../../config/db';
 import { OrderStatus } from '@prisma/client';
 import { getIO } from '../../config/socket';
 
+import { getCurrentMinutes } from '../../utils/time';
+
 export const getRestaurantOrders = async (restaurantId: string) => {
-  return await prisma.order.findMany({
+  const restaurant = await prisma.restaurant.findUnique({
+    where: { id: restaurantId },
+    select: { openingTimeMinutes: true, closingTimeMinutes: true }
+  });
+
+  const orders = await prisma.order.findMany({
     where: { restaurantId },
     include: {
       items: true,
       table: true,
     },
     orderBy: { createdAt: 'desc' },
+  });
+
+  // If no timing info, return all orders (fallback)
+  if (!restaurant || restaurant.openingTimeMinutes === null || restaurant.closingTimeMinutes === null) {
+    return orders;
+  }
+
+  const currentMinutes = getCurrentMinutes();
+  const { openingTimeMinutes, closingTimeMinutes } = restaurant;
+
+  // Determine if the shop is currently "closed" (between closing and opening)
+  let isClosedNow = false;
+  if (closingTimeMinutes > openingTimeMinutes) {
+    // Normal day: open 9:00, close 22:00
+    isClosedNow = currentMinutes >= closingTimeMinutes || currentMinutes < openingTimeMinutes;
+  } else {
+    // Overnight: open 18:00, close 02:00
+    isClosedNow = currentMinutes >= closingTimeMinutes && currentMinutes < openingTimeMinutes;
+  }
+
+  // Calculate the start of the current business session
+  const now = new Date();
+  const sessionStart = new Date(now);
+  if (currentMinutes < openingTimeMinutes) {
+    sessionStart.setDate(sessionStart.getDate() - 1);
+  }
+  sessionStart.setHours(Math.floor(openingTimeMinutes / 60), openingTimeMinutes % 60, 0, 0);
+
+  // Filter orders:
+  // 1. Keep all non-SERVED orders (staff might still be finishing them)
+  // 2. Hide all SERVED orders if the shop is currently closed
+  // 3. Hide SERVED orders created before the current business session
+  return orders.filter(order => {
+    if (order.status !== 'SERVED') return true;
+    if (isClosedNow) return false;
+    return new Date(order.createdAt) >= sessionStart;
   });
 };
 

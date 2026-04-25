@@ -19,4 +19,6 @@ export const env = {
   // Support multiple CORS origins via comma-separated string
   allowedOrigins: (process.env.ALLOWED_ORIGINS || '').split(',').filter(Boolean),
   jwtSecret: process.env.JWT_SECRET as string,
+  razorpayKeyId: process.env.RAZORPAY_KEY_ID as string,
+  razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET as string,
 };

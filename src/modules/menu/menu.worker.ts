@@ -46,33 +46,14 @@ async function updateBestsellers() {
         }
       });
 
-      if (totalOrdersCount < 20) {
-        // Fallback: Select most recently added items if needed, or clear bestsellers
-        // The requirement says: "Do NOT mark any bestseller OR Fallback: Select most recently added items"
-        // Let's go with fallback to most recently added 3 items if they exist.
-        
-        const recentItems = await prisma.menuItem.findMany({
-          where: { restaurantId: restaurant.id },
-          orderBy: { createdAt: 'desc' },
-          take: 3,
-          select: { id: true }
-        });
-
-        const recentItemIds = recentItems.map(i => i.id);
-
+      if (totalOrdersCount < 10) {
+        // Clear bestsellers if there aren't enough orders to calculate a meaningful score
         await prisma.menuItem.updateMany({
           where: { restaurantId: restaurant.id },
           data: { isBestseller: false }
         });
-
-        if (recentItemIds.length > 0) {
-          await prisma.menuItem.updateMany({
-            where: { id: { in: recentItemIds } },
-            data: { isBestseller: true }
-          });
-        }
         
-        console.log(`Restaurant ${restaurant.name}: Cold start handled (Recent items marked).`);
+        console.log(`Restaurant ${restaurant.name}: Not enough orders for bestsellers.`);
         continue;
       }
 

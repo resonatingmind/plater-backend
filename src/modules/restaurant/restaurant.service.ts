@@ -1,6 +1,7 @@
 import { prisma } from '../../config/db';
 import { UpdateRestaurantInput } from './restaurant.validation';
 import { timeToMinutes } from '../../utils/time';
+import { menuCache } from '../../utils/cache';
 
 export class RestaurantService {
   async getByOwnerId(ownerId: string) {
@@ -61,6 +62,10 @@ export class RestaurantService {
         where: { ownerId },
         data: updateData,
       });
+
+      // Clear menu cache so guest-side menu reflects changes immediately
+      menuCache.delete(`menu:${result.publicId}`);
+
       console.log(`[RestaurantService.update] Update successful`);
       return result;
     } catch (error) {
