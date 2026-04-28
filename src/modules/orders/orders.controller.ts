@@ -83,3 +83,18 @@ export const updatePayment = async (req: AuthRequest, res: Response) => {
     res.status(500).json({ message: 'Internal server error' });
   }
 };
+
+export const createOrder = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user?.userId;
+    if (!userId) return res.status(401).json({ message: 'Unauthorized' });
+
+    const restaurant = await getOwnerRestaurant(userId);
+    if (!restaurant) return res.status(404).json({ message: 'Restaurant not found' });
+
+    const order = await ordersService.createOrder(restaurant.id, req.body);
+    res.status(201).json(order);
+  } catch (error: any) {
+    res.status(500).json({ message: error.message || 'Internal server error' });
+  }
+};

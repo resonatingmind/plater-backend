@@ -241,3 +241,63 @@ export const getAnalyticsData = async (restaurantId: string, range: 'today' | '7
     recentOrders
   };
 };
+
+export const createOrder = async (restaurantId: string, data: { tableId?: string, items: { menuItemId: string, quantity: number }[], specialInstructions?: string, isPaid?: boolean }) => {
+  const { tableId, items, specialInstructions, isPaid = false } = data;
+
+  const dbItems = await prisma.menuItem.findMany({
+    where: {
+      id: { in: items.map(i => i.menuItemId) },
+      restaurantId
+    }
+  });
+
+  let totalAmount = 0;
+  const orderItemsToCreate = items.map(item => {
+    const dbItem = dbItems.find(i => i.id === item.menuItemId);
+    if (!dbItem) throw new Error(`Item ${item.menuItemId} not found`);
+    totalAmount += dbItem.price * item.quantity;
+    return {
+      menuItemId: dbItem.id,
+      name: dbItem.name,
+      price: dbItem.price,
+      quantity: item.quantity
+    };
+  });
+
+  const today = new Date().toISOString().split('T')[0];
+  const counter = await prisma.dailyOrderCounter.upsert({
+    where: {
+      restaurantId_date: {
+        restaurantId,
+        date: today
+      }
+    },
+    update: { count: { increment: 1 } },
+    create: { restaurantId, date: today, count: 1 }
+  });
+
+  const orderNumber = counter.count.toString().padStart(3, '0');
+
+  const order = await prisma.order.create({
+    data: {
+      restaurantId,
+      tableId: tableId || null,
+      status: 'NOT_ACCEPTED',
+      totalAmount,
+      isPaid,
+      specialInstructions,
+      orderNumber,
+      items: {
+        create: orderItemsToCreate
+      }
+    },
+    include: {
+      items: true,
+      table: true
+    }
+  });
+
+  notifyNewOrder(order);
+  return order;
+};
