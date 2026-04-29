@@ -224,7 +224,8 @@ export const getAnalyticsData = async (restaurantId: string, range: 'today' | '7
 
   // Recent Orders (Last 10)
   const recentOrders = orders.slice(0, 10).map(order => ({
-    id: order.orderNumber || order.id.slice(-3),
+    id: order.id,
+    orderNumber: order.orderNumber,
     amount: order.totalAmount,
     status: order.status,
     time: order.createdAt

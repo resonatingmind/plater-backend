@@ -1,3 +1,4 @@
+import { PrismaClient, Prisma } from '@prisma/client';
 import { prisma } from '../../config/db';
 import { hashPassword, comparePassword } from '../../utils/hash';
 import {
@@ -33,7 +34,7 @@ export const authService = {
 
     const hashedPassword = await hashPassword(data.password);
 
-    const { user, restaurant } = await prisma.$transaction(async (tx) => {
+    const { user, restaurant } = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const newUser = await tx.user.create({
         data: {
           email: data.email,
