@@ -1,9 +1,7 @@
 import { sendEmail } from './src/utils/email';
-import dotenv from 'dotenv';
-import path from 'path';
+import { env } from './src/config/env';
 
-// Load env
-dotenv.config({ path: path.resolve(__dirname, '.env') });
+// Load env (Now handled by importing env)
 
 async function main() {
   console.log('Sending test email...');
