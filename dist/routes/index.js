@@ -1,0 +1,24 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const restaurant_routes_1 = __importDefault(require("../modules/restaurant/restaurant.routes"));
+const upload_routes_1 = __importDefault(require("../modules/upload/upload.routes"));
+const user_routes_1 = __importDefault(require("../modules/user/user.routes"));
+const table_routes_1 = __importDefault(require("../modules/tables/table.routes"));
+const menu_routes_1 = __importDefault(require("../modules/menu/menu.routes"));
+const guest_routes_1 = __importDefault(require("../modules/guest/guest.routes"));
+const orders_routes_1 = __importDefault(require("../modules/orders/orders.routes"));
+const payment_routes_1 = __importDefault(require("../modules/payment/payment.routes"));
+const router = (0, express_1.Router)();
+router.use('/restaurant', restaurant_routes_1.default);
+router.use('/upload', upload_routes_1.default);
+router.use('/user', user_routes_1.default);
+router.use('/tables', table_routes_1.default);
+router.use('/menu', menu_routes_1.default);
+router.use('/guest', guest_routes_1.default);
+router.use('/orders', orders_routes_1.default);
+router.use('/payment', payment_routes_1.default);
+exports.default = router;
