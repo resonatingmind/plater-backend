@@ -17,7 +17,7 @@ if (result.error) {
 }
 
 export const env = {
-  port: process.env.PORT || 8000,
+  port: Number(process.env.PORT) || 8000,
   databaseUrl: process.env.DATABASE_URL as string,
   supabaseUrl: process.env.SUPABASE_URL as string,
   // Support both SUPABASE_ANON_KEY and SUPABASE_KEY for backward compatibility
