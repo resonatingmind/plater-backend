@@ -29,11 +29,14 @@ export const env = {
   resendApiKey: process.env.RESEND_API_KEY as string,
   senderEmail: process.env.SENDER_EMAIL || 'onboarding@resend.dev',
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
+  backendUrl: process.env.BACKEND_URL || 'http://localhost:8000',
   // Support multiple CORS origins via comma-separated string
   allowedOrigins: (process.env.ALLOWED_ORIGINS || '').split(',').filter(Boolean),
   jwtSecret: process.env.JWT_SECRET as string,
   razorpayKeyId: process.env.RAZORPAY_KEY_ID as string,
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET as string,
+  recaptchaSecretKey: process.env.RECAPTCHA_SECRET_KEY as string,
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY as string,
 };
 
 /**

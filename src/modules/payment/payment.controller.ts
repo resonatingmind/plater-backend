@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { prisma } from '../../config/db';
 import * as paymentService from './payment.service';
 import { env } from '../../config/env';
+import { getIO } from '../../config/socket';
 
 export const createOrder = async (req: Request, res: Response) => {
   try {
@@ -75,7 +76,16 @@ export const verifyPayment = async (req: Request, res: Response) => {
         razorpayPaymentId: razorpay_payment_id,
         status: 'ACCEPTED', 
       },
+      include: {
+        items: true,
+        table: true,
+      }
     });
+
+    // Notify restaurant about payment and status update
+    const io = getIO();
+    io.to(`restaurant:${order.restaurantId}`).emit('order:status_updated', order);
+    io.to(`restaurant:${order.restaurantId}`).emit('order:payment_updated', order);
 
     return res.status(200).json({ message: 'Payment verified successfully', data: order });
   } catch (error: any) {

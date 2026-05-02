@@ -188,3 +188,21 @@ enum Role {
   OWNER
   CUSTOMER
 }
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  message   String
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+}
+
+model CareerInterest {
+  id            String   @id @default(uuid())
+  name          String
+  email         String
+  roleInterest  String
+  createdAt     DateTime @default(now())
+}
+

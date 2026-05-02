@@ -19,5 +19,14 @@ export const supabase = createClient(env.supabaseUrl, env.supabaseKey, {
   }
 });
 
+// Initialize Supabase Admin client (using Service Role Key)
+export const supabaseAdmin = createClient(env.supabaseUrl, env.supabaseServiceRoleKey || env.supabaseKey, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false
+  }
+});
+
 // Initialize Prisma
 export const prisma = new PrismaClient();

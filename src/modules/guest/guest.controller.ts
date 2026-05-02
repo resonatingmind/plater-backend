@@ -21,6 +21,7 @@ export const getRestaurantMenu = async (req: Request, res: Response) => {
           name: true,
           logoUrl: true,
           isActive: true,
+          acceptUPI: true,
           publicId: true,
           currency: true,
           categories: {
@@ -60,6 +61,7 @@ export const getRestaurantMenu = async (req: Request, res: Response) => {
           name: restaurant.name,
           logoUrl: restaurant.logoUrl,
           isActive: restaurant.isActive,
+          acceptUPI: restaurant.acceptUPI,
           publicId: restaurant.publicId,
           currency: restaurant.currency
         },
@@ -213,6 +215,7 @@ export const createOrder = async (req: Request, res: Response) => {
         status: 'NOT_ACCEPTED',
         totalAmount: totalAmount,
         isPaid: false,
+        paymentMethod: paymentMethod || 'CASH',
         specialInstructions: note || null,
         orderNumber: orderNumber,
         items: {
