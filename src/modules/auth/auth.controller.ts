@@ -7,8 +7,24 @@ import {
   resetPasswordSchema 
 } from './auth.validation';
 
-export const authController = {
-  async signup(req: Request, res: Response) {
+interface AuthController {
+  signup: (req: Request, res: Response) => Promise<any>;
+  verifyEmail: (req: Request, res: Response) => Promise<any>;
+  resendVerification: (req: Request, res: Response) => Promise<any>;
+  login: (req: Request, res: Response) => Promise<any>;
+  forgotPassword: (req: Request, res: Response) => Promise<any>;
+  resetPassword: (req: Request, res: Response) => Promise<any>;
+  logout: (req: Request, res: Response) => Promise<any>;
+}
+
+export const logout = async (req: Request, res: Response) => {
+  res.status(200).json({ message: 'Logged out successfully' });
+};
+
+export const authController: AuthController = {
+  logout,
+
+  signup: async (req: Request, res: Response) => {
     try {
       const data = signupSchema.parse(req.body);
       const result = await authService.signup(data);
@@ -36,7 +52,7 @@ export const authController = {
     }
   },
 
-  async verifyEmail(req: Request, res: Response) {
+  verifyEmail: async (req: Request, res: Response) => {
     try {
       const token = req.query.token as string;
       if (!token) {
@@ -62,7 +78,7 @@ export const authController = {
     }
   },
 
-  async resendVerification(req: Request, res: Response) {
+  resendVerification: async (req: Request, res: Response) => {
     try {
       const { email } = req.body;
       if (!email) {
@@ -81,7 +97,7 @@ export const authController = {
     }
   },
 
-  async login(req: Request, res: Response) {
+  login: async (req: Request, res: Response) => {
     try {
       const data = loginSchema.parse(req.body);
       const result = await authService.login(data);
@@ -105,7 +121,7 @@ export const authController = {
     }
   },
 
-  async forgotPassword(req: Request, res: Response) {
+  forgotPassword: async (req: Request, res: Response) => {
     try {
       const data = forgotPasswordSchema.parse(req.body);
       await authService.forgotPassword(data);
@@ -121,7 +137,7 @@ export const authController = {
     }
   },
 
-  async resetPassword(req: Request, res: Response) {
+  resetPassword: async (req: Request, res: Response) => {
     try {
       const data = resetPasswordSchema.parse(req.body);
       await authService.resetPassword(data);
