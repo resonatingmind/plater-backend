@@ -10,7 +10,16 @@ export const getRestaurantMenu = async (req: Request, res: Response) => {
 
     // 1. Check cache for base menu data
     const cacheKey = `menu:${publicId}`;
-    let baseData = menuCache.get(cacheKey);
+    let baseData = menuCache.get(cacheKey) as any;
+
+    if (baseData && baseData.restaurant && (baseData.restaurant.isLive === false)) {
+      return res.status(404).json({ message: 'Restaurant not found' });
+    }
+
+    // Force refresh if cached data is from an older version (missing isLive)
+    if (baseData && baseData.restaurant && baseData.restaurant.isLive === undefined) {
+      baseData = null;
+    }
 
     if (!baseData) {
       // 2. Fetch from DB with minimal fields
@@ -21,6 +30,7 @@ export const getRestaurantMenu = async (req: Request, res: Response) => {
           name: true,
           logoUrl: true,
           isActive: true,
+          isLive: true,
           acceptUPI: true,
           publicId: true,
           currency: true,
@@ -50,7 +60,7 @@ export const getRestaurantMenu = async (req: Request, res: Response) => {
         }
       });
 
-      if (!restaurant) {
+      if (!restaurant || !restaurant.isLive) {
         return res.status(404).json({ message: 'Restaurant not found' });
       }
 
@@ -61,6 +71,7 @@ export const getRestaurantMenu = async (req: Request, res: Response) => {
           name: restaurant.name,
           logoUrl: restaurant.logoUrl,
           isActive: restaurant.isActive,
+          isLive: restaurant.isLive,
           acceptUPI: restaurant.acceptUPI,
           publicId: restaurant.publicId,
           currency: restaurant.currency
@@ -123,7 +134,7 @@ export const createOrder = async (req: Request, res: Response) => {
       where: { publicId }
     });
 
-    if (!restaurant || (restaurant.id !== restaurantId && restaurant.publicId !== restaurantId)) {
+    if (!restaurant || !restaurant.isLive || (restaurant.id !== restaurantId && restaurant.publicId !== restaurantId)) {
       return res.status(404).json({ message: 'Restaurant not found' });
     }
 
@@ -277,7 +288,7 @@ export const getOrderDetails = async (req: Request, res: Response) => {
 export const getAllRestaurants = async (req: Request, res: Response) => {
   try {
     const restaurants = await prisma.restaurant.findMany({
-      where: { isActive: true },
+      where: { isLive: true, isActive: true },
       select: {
         id: true,
         name: true,

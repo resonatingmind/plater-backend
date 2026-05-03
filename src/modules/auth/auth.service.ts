@@ -67,7 +67,7 @@ export const authService = {
           name: data.restaurantName,
           publicId,
           ownerId: newUser.id,
-          isLive: false,
+          isLive: true,
         },
       });
 
